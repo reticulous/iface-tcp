@@ -1872,17 +1872,18 @@ static void cliTcp(const char* args)
 
     if (std::strcmp(args, "help") == 0) { cliPrintf("%-*s TCP interface status; peers; start/stop\n", CLI_HELP_COL, "tcp [...]"); return; }
     if (cliWantsHelp(args)) {
-        cliPrintf("tcp                              list peers + status\n");
-        cliPrintf("tcp start | stop | restart       global gate (s.tcp.enable)\n");
-        cliPrintf("tcp server                       incoming-port status (s.tcp.servers)\n");
-        cliPrintf("tcp connect <slot>               force-connect peer (clear backoff)\n");
-        cliPrintf("tcp disconnect <slot>            kick peer's connection\n");
-        cliPrintf("tcp peer add <host[:port]> [mode] add a peer (port=4965, mode=access_point)\n");
-        cliPrintf("tcp peer rm <slot>               remove peer slot\n");
-        cliPrintf("tcp peer enable <slot>           persistently enable\n");
-        cliPrintf("tcp peer disable <slot>          persistently disable\n");
-        cliPrintf("tcp peer mode <slot> <mode>      full|gateway|access_point|roaming|boundary\n");
-        cliPrintf("tcp n[eighbors] [-v]             direct RNS peers, per connection\n");
+        cliPrintf("usage: tcp [<verb> ...]\n");
+        cliPrintf("  (no args) | server            global gate, outbound peers, incoming ports\n");
+        cliPrintf("  start | stop                  global gate (s.tcp.enable)\n");
+        cliPrintf("  restart                       restart the TCP interface\n");
+        cliPrintf("  connect <slot>                force-connect peer (clear backoff)\n");
+        cliPrintf("  disconnect <slot>             kick peer's connection\n");
+        cliPrintf("  peer add <host[:port]> [mode] add a peer (port 4965, mode access_point)\n");
+        cliPrintf("  peer rm <slot>                remove peer slot\n");
+        cliPrintf("  peer enable|disable <slot>    persistently enable/disable\n");
+        cliPrintf("  peer mode <slot> <mode>       full|gateway|access_point|roaming|boundary\n");
+        cliPrintf("  n[eighbors] [-v]              direct RNS peers over TCP (-v for detail)\n");
+        cliPrintf("  <slot> is 0..%d\n", TCP_MAX_PEERS - 1);
         return;
     }
     /* The peer table above is the CONNECTIONS; this is who is one hop away over
