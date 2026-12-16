@@ -41,6 +41,7 @@ static const char* TAG = "tcp";
 #define TCP_MAX_SERVERS 4        /* incoming-port listeners (s.tcp.servers) */
 #define TCP_PORT_INBOUND 0x5443  /* ITS server port for accepted inbound conns */
 #define TCP_RX_CHUNK   512       /* net bytes read per itsRecv, held until delivered */
+#define STABLE_UP_MS   60000     /* up this long before a drop resets the backoff */
 
 enum peer_state_t : uint8_t {
     PS_IDLE = 0,
@@ -65,6 +66,7 @@ struct peer_t {
     uint32_t retry_min_s;
     uint32_t retry_max_s;
     uint32_t cur_backoff_s;
+    TickType_t up_tick;          /* when the link last came up */
 
     peer_state_t state;
     int      net_handle;     /* ITS handle to net (TCP byte stream) */
@@ -460,6 +462,8 @@ static void disconnectPeer(peer_t& p, const char* reason)
     if (p.state == PS_UP || p.state == PS_CONNECTING) {
         info("peer[%d] %s:%u disconnect: %s", p.id, p.host, (unsigned)p.port, reason);
     }
+    if (p.state == PS_UP && xTaskGetTickCount() - p.up_tick >= pdMS_TO_TICKS(STABLE_UP_MS))
+        p.cur_backoff_s = 0;
     p.state = PS_BACKOFF;
     if (p.cur_backoff_s == 0) p.cur_backoff_s = p.retry_min_s;
     else                      p.cur_backoff_s = (p.cur_backoff_s * 2 <= p.retry_max_s)
@@ -566,7 +570,7 @@ static void attemptConnect(peer_t& p)
     }
 
     p.state = PS_UP;
-    p.cur_backoff_s = 0;
+    p.up_tick = xTaskGetTickCount();
     publishPeerState(p);
     info("peer[%d] up as iface tcp/%d", p.id, p.id);
 }
